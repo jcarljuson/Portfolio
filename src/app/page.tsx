@@ -33,6 +33,8 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-black text-white overflow-hidden relative font-mono selection:bg-neutral-800">
       
+      <audio ref={audioRef} src="/bg-audio.mp3" loop />
+
       {/* Audio Toggle Button */}
       <button 
         onClick={toggleAudio}
