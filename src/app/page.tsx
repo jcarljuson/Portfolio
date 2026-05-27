@@ -6,53 +6,17 @@ import { useEffect, useState, useRef } from "react";
 export default function Home() {
   const [text, setText] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const oscRef = useRef<OscillatorNode | null>(null);
-  const gainRef = useRef<GainNode | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const fullText = "SYSTEM.UNDER_MAJOR_REDEVELOPMENT";
 
   const toggleAudio = () => {
-    if (!isPlaying) {
-      // Start Synth
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      audioCtxRef.current = ctx;
-      
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(55, ctx.currentTime); // Low bass drone (A1)
-      
-      // Add a subtle LFO for that "tech/sci-fi" pulsing feel
-      const lfo = ctx.createOscillator();
-      lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.setValueAtTime(10, ctx.currentTime);
-      lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
-      lfo.start();
-      
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 2); // Fade in
-      
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      
-      oscRef.current = osc;
-      gainRef.current = gain;
-      setIsPlaying(true);
-    } else {
-      // Stop Synth
-      if (gainRef.current && audioCtxRef.current) {
-        gainRef.current.gain.linearRampToValueAtTime(0, audioCtxRef.current.currentTime + 1);
-        setTimeout(() => {
-          oscRef.current?.stop();
-          audioCtxRef.current?.close();
-        }, 1000);
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
       }
-      setIsPlaying(false);
+      setIsPlaying(!isPlaying);
     }
   };
 
